@@ -4,9 +4,17 @@ Windows 桌面小程序。运行之后会切到桌面，一只高分辨率的吃
 
 快捷方式指向的程序不会被修改。程序只改图标在桌面上的位置。
 
+## 下载
+
+编好的 Windows 程序在仓库里，可以直接下载：
+
+[下载 desk-fire.exe](https://github.com/hushtian/desk-fire/raw/cursor/prettier-pacman-3530/dist/desk-fire.exe)
+
+下载后在 Windows 上双击运行。不需要安装 Go。
+
 ## 直接运行
 
-仓库里已经带了编好的程序：`dist\desk-fire.exe`。在 Windows 上双击它即可。
+仓库里的程序路径是 `dist\desk-fire.exe`。
 
 也可以在命令行里运行：
 
