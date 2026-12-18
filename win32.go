@@ -132,6 +132,8 @@ var (
 	procGdipDrawString               = gdiplus.NewProc("GdipDrawString")
 	procGdipSetTextRenderingHint     = gdiplus.NewProc("GdipSetTextRenderingHint")
 	procGdipFlush                    = gdiplus.NewProc("GdipFlush")
+	procGdipCreateLineBrush          = gdiplus.NewProc("GdipCreateLineBrush")
+	procGdipSetLineGammaCorrection   = gdiplus.NewProc("GdipSetLineGammaCorrection")
 
 	procPlaySoundW = winmm.NewProc("PlaySoundW")
 )

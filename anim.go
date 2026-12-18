@@ -509,9 +509,9 @@ func (s *show) explode() {
 			vx:   math.Cos(ang) * spd,
 			vy:   math.Sin(ang)*spd - 120,
 			life: life, max: life,
-			sz:     4 + s.rng.Float64()*11,
-			square: s.rng.Float64() < 0.4,
-			color:  []uint32{0xFFFFD000, 0xFFFFF4B0, 0xFFFF7A18, 0xFFFFFFFF, 0xFFFF3A2F}[s.rng.Intn(5)],
+			sz:     3 + s.rng.Float64()*8,
+			square: s.rng.Float64() < 0.08,
+			color:  []uint32{0xFFFFD24A, 0xFFFFF1B0, 0xFFFFF8E0, 0xFFFFFFFF, 0xFFFF9A1A}[s.rng.Intn(5)],
 		})
 	}
 	for _, a := range s.actors {

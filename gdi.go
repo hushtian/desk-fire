@@ -40,11 +40,8 @@ type overlay struct {
 	family uintptr
 	font   uintptr
 	format uintptr
-	yellow uintptr
 	ink    uintptr
 	white  uintptr
-	shadow uintptr
-	gloss  uintptr
 
 	textDC   uintptr
 	textDIB  uintptr
@@ -171,11 +168,8 @@ func newOverlay() (*overlay, error) {
 		W: w, H: h, OriginX: int(vs.Left), OriginY: int(vs.Top),
 	}
 	ov.family, ov.font, ov.format = makeUIFont()
-	ov.yellow = solidBrush(0xFFFFD000)
 	ov.ink = solidBrush(0xFF141414)
 	ov.white = solidBrush(0xFFFFFFFF)
-	ov.shadow = solidBrush(0xC0000000)
-	ov.gloss = solidBrush(0x88FFFFFF)
 	return ov, nil
 }
 
@@ -213,20 +207,11 @@ func (o *overlay) close() {
 	if o == nil {
 		return
 	}
-	if o.gloss != 0 {
-		procGdipDeleteBrush.Call(o.gloss)
-	}
-	if o.shadow != 0 {
-		procGdipDeleteBrush.Call(o.shadow)
-	}
 	if o.white != 0 {
 		procGdipDeleteBrush.Call(o.white)
 	}
 	if o.ink != 0 {
 		procGdipDeleteBrush.Call(o.ink)
-	}
-	if o.yellow != 0 {
-		procGdipDeleteBrush.Call(o.yellow)
 	}
 	if o.format != 0 {
 		procGdipDeleteStringFormat.Call(o.format)
@@ -586,41 +571,141 @@ func (o *overlay) drawPac(cx, cy, radius float64, dir, mouth float64) {
 	r := float32(radius)
 	px := o.sx(cx)
 	py := o.sy(cy)
+	procGdipResetWorldTransform.Call(o.gfx)
 
-	// Soft contact shadow, lighting from above.
-	o.fillEllipseColor(0x55000000, px-r*0.72, py+r*0.62, r*1.44, r*0.36)
+	// Contact shadow. Black stays black through GDI+; colored translucency does not.
+	o.fillEllipseColor(0x33000000, px-r*0.42, py+r*0.60, r*0.96, r*0.24)
 
 	open := float32(mouth)
 	if open < 8 {
 		open = 8
 	}
-	if open > 78 {
-		open = 78
+	if open > 76 {
+		open = 76
 	}
+	// FillPie leaves the undrawn wedge centered on start-open/2, so the
+	// start sits half a bite past the facing direction.
+	start := float32(dir*180/math.Pi) + open/2
+	sweep := 360 - open
 
-	procGdipResetWorldTransform.Call(o.gfx)
-	procGdipTranslateWorldTransform.Call(o.gfx, f32(px), f32(py), 0)
-	procGdipRotateWorldTransform.Call(o.gfx, f32(float32(dir*180/math.Pi)), 0)
+	o.fillPieColor(0xFF3A2616, px-r, py-r, r*2, r*2, start, sweep)
+	inset := float32(math.Max(3.6, float64(r)*0.055))
+	o.fillPieBall(
+		px, py, r-inset, start, sweep,
+		0xFFFFF8DC, 0xFFE07000,
+	)
 
-	// Sticker outline, then the yellow body. The missing wedge is the mouth.
-	o.fillPie(o.ink, -r, -r, r*2, r*2, -open/2, 360-open)
-	inset := float32(math.Max(4, float64(r)*0.075))
-	o.fillPie(o.yellow, -r+inset, -r+inset, (r-inset)*2, (r-inset)*2, -open/2, 360-open)
-	procGdipResetWorldTransform.Call(o.gfx)
+	// Light stays at the upper left of the screen, and steps aside if the mouth is there.
+	hx, hy := dodgeSpot(px, py, r, dir, open, -0.32, -0.36)
+	o.fillEllipseColor(0xFFFFF8E2, hx-r*0.10, hy-r*0.06, r*0.20, r*0.12)
+	o.fillEllipseColor(0xFFFFFFFF, hx-r*0.015, hy-r*0.03, r*0.05, r*0.038)
 
-	// Gloss stays lit from the upper left so it reads as a sticker.
-	o.fillEllipse(o.gloss, px-r*0.62, py-r*0.78, r*0.72, r*0.42)
+	bx, by := dodgeSpot(px, py, r, dir, open, 0.06, 0.40)
+	o.fillEllipseColor(0xFFFF97A8, bx-r*0.085, by-r*0.05, r*0.17, r*0.10)
 
-	// Eye stays toward the top of the screen and glances along the travel direction.
-	ex := px - float32(math.Cos(dir))*r*0.12
-	ey := py - r*0.30 - float32(math.Sin(dir))*r*0.06
-	eyeR := r * 0.16
-	o.fillEllipse(o.white, ex-eyeR, ey-eyeR*1.15, eyeR*2, eyeR*2.3)
-	pupil := eyeR * 0.55
-	gx := ex + float32(math.Cos(dir))*eyeR*0.45
-	gy := ey + float32(math.Sin(dir))*eyeR*0.35
+	ex, ey := pacEye(px, py, r, dir, open)
+	eyeR := r * 0.19
+	o.fillEllipseColor(0xFF3A2616, ex-eyeR*1.14, ey-eyeR*1.14, eyeR*2.28, eyeR*2.28)
+	o.fillEllipse(o.white, ex-eyeR, ey-eyeR, eyeR*2, eyeR*2)
+	pupil := eyeR * 0.48
+	gx := ex + float32(math.Cos(dir))*eyeR*0.30
+	gy := ey + float32(math.Sin(dir))*eyeR*0.24
 	o.fillEllipse(o.ink, gx-pupil, gy-pupil, pupil*2, pupil*2)
-	o.fillEllipse(o.white, gx-pupil*0.85, gy-pupil*0.95, pupil*0.7, pupil*0.7)
+	o.fillEllipse(o.white, gx-pupil*0.62, gy-pupil*0.88, pupil*0.42, pupil*0.42)
+	o.fillEllipse(o.white, gx+pupil*0.28, gy+pupil*0.42, pupil*0.18, pupil*0.18)
+}
+
+// pacEye keeps the eye on the upper part of the face, and slides it off
+// the mouth wedge when the character is eating upward.
+func pacEye(px, py, r float32, dir float64, open float32) (float32, float32) {
+	ex := float64(px) - math.Cos(dir)*float64(r)*0.08
+	ey := float64(py) - float64(r)*0.28
+	if spotInMouth(ex-float64(px), ey-float64(py), dir, open) {
+		side := 1.0
+		if math.Cos(dir) < 0 {
+			side = -1
+		}
+		ex = float64(px) + side*float64(r)*0.26
+		ey = float64(py) + float64(r)*0.10
+	}
+	return float32(ex), float32(ey)
+}
+
+// dodgeSpot picks a point on the body near the preferred offset. If that
+// point falls inside the open mouth, it swings out to the nearest edge.
+func dodgeSpot(px, py, r float32, dir float64, open float32, lx, ly float64) (float32, float32) {
+	ang := math.Atan2(ly, lx)
+	if spotInMouth(lx, ly, dir, open) {
+		half := float64(open)*math.Pi/180/2 + 0.42
+		d := ang - dir
+		for d > math.Pi {
+			d -= 2 * math.Pi
+		}
+		for d < -math.Pi {
+			d += 2 * math.Pi
+		}
+		if d >= 0 {
+			ang = dir + half
+		} else {
+			ang = dir - half
+		}
+	}
+	dist := math.Hypot(lx, ly)
+	if dist > 0.46 {
+		dist = 0.46
+	}
+	return px + r*float32(math.Cos(ang)*dist), py + r*float32(math.Sin(ang)*dist)
+}
+
+func spotInMouth(dx, dy, dir float64, open float32) bool {
+	ang := math.Atan2(dy, dx)
+	d := ang - dir
+	for d > math.Pi {
+		d -= 2 * math.Pi
+	}
+	for d < -math.Pi {
+		d += 2 * math.Pi
+	}
+	half := float64(open)*math.Pi/180/2 + 0.28
+	return math.Abs(d) < half
+}
+
+func (o *overlay) fillPieColor(color uint32, x, y, w, h, start, sweep float32) {
+	b := solidBrush(color)
+	if b == 0 {
+		return
+	}
+	o.fillPie(b, x, y, w, h, start, sweep)
+	procGdipDeleteBrush.Call(b)
+}
+
+// fillPieBall shades the body from a bright top to a gold base. A path
+// gradient left bright speckles, so this is a smooth vertical blend.
+func (o *overlay) fillPieBall(cx, cy, radius, start, sweep float32, center, edge uint32) {
+	o.fillPieLinear(cx-radius, cy-radius, radius*2, radius*2, start, sweep, cx, cy-radius, cx, cy+radius, center, edge)
+}
+
+func (o *overlay) fillPieLinear(x, y, w, h, start, sweep, x1, y1, x2, y2 float32, top, bot uint32) {
+	p1 := [2]float32{x1, y1}
+	p2 := [2]float32{x2, y2}
+	var b uintptr
+	st, _, _ := procGdipCreateLineBrush.Call(
+		uintptr(unsafe.Pointer(&p1[0])),
+		uintptr(unsafe.Pointer(&p2[0])),
+		uintptr(top),
+		uintptr(bot),
+		0, // tile; clamp is rejected for a line brush
+		uintptr(unsafe.Pointer(&b)),
+	)
+	if st != 0 || b == 0 {
+		o.fillPieColor(top, x, y, w, h, start, sweep)
+		return
+	}
+	procGdipSetLineGammaCorrection.Call(b, 1)
+	o.fillPie(b, x, y, w, h, start, sweep)
+	procGdipDeleteBrush.Call(b)
+	runtime.KeepAlive(&p1)
+	runtime.KeepAlive(&p2)
 }
 
 func (o *overlay) fillPie(brush uintptr, x, y, w, h, start, sweep float32) {

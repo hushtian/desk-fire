@@ -30,6 +30,8 @@ func main() {
 		err = dumpIcons()
 	case "--grid":
 		err = gridIcons()
+	case "--portrait":
+		err = runPortrait()
 	default:
 		err = runShow()
 	}
@@ -38,6 +40,32 @@ func main() {
 		messageBox("桌面吃豆人", err.Error(), mbOK|mbIconError)
 		os.Exit(1)
 	}
+}
+
+func runPortrait() error {
+	ov, err := newOverlay()
+	if err != nil {
+		return err
+	}
+	defer ov.close()
+	ov.begin()
+	ov.fillRectColor(0xFF1F5F99, 0, 0, float32(ov.W), float32(ov.H)/2)
+	ov.fillRectColor(0xFFE8EEF4, 0, float32(ov.H)/2, float32(ov.W), float32(ov.H)/2)
+	r := 118.0
+	yTop := float64(ov.OriginY) + float64(ov.H)*0.27
+	yBot := float64(ov.OriginY) + float64(ov.H)*0.73
+	xs := []float64{0.18, 0.50, 0.82}
+	dirs := []float64{0, 0.9, -1.35}
+	mouths := []float64{22, 64, 40}
+	for i := 0; i < 3; i++ {
+		x := float64(ov.OriginX) + float64(ov.W)*xs[i]
+		ov.drawPac(x, yTop, r, dirs[i], mouths[i])
+		ov.drawPac(x, yBot, r, dirs[i], mouths[i])
+	}
+	ov.flush()
+	path := os.TempDir() + `\desk-fire-portrait.png`
+	logf("portrait %s", path)
+	return ov.savePNG(path)
 }
 
 func dumpIcons() error {
