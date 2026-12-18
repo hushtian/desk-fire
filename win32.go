@@ -44,6 +44,7 @@ var (
 	procGetDC                         = user32.NewProc("GetDC")
 	procReleaseDC                     = user32.NewProc("ReleaseDC")
 	procGetModuleHandleW              = kernel32.NewProc("GetModuleHandleW")
+	procLoadImageW                    = user32.NewProc("LoadImageW")
 	procSetWindowPos                  = user32.NewProc("SetWindowPos")
 	procRedrawWindow                  = user32.NewProc("RedrawWindow")
 	procInvalidateRect                = user32.NewProc("InvalidateRect")
@@ -181,6 +182,9 @@ const (
 	wsExToolWindow = 0x00000080
 	wsPopup        = 0x80000000
 	wsVisible      = 0x10000000
+
+	imageIcon = 1
+	lrShared  = 0x00008000
 
 	ulwAlpha   = 0x00000002
 	acSrcOver  = 0

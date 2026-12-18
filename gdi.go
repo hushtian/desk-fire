@@ -68,6 +68,13 @@ func overlayWndProc(hwnd, msg, wp, lp uintptr) uintptr {
 	return r
 }
 
+// loadAppIcon reads the Pac-Man icon embedded in the executable.
+// The name 1 is MAKEINTRESOURCE(1), the icon resource id.
+func loadAppIcon(inst uintptr, px int) uintptr {
+	h, _, _ := procLoadImageW.Call(inst, 1, imageIcon, uintptr(px), uintptr(px), lrShared)
+	return h
+}
+
 func newOverlay() (*overlay, error) {
 	vs := virtualScreen()
 	w := int(vs.Right - vs.Left)
@@ -82,6 +89,8 @@ func newOverlay() (*overlay, error) {
 		WndProc:   overlayWndCB,
 		Instance:  inst,
 		ClassName: className,
+		Icon:      loadAppIcon(inst, 32),
+		IconSm:    loadAppIcon(inst, 16),
 	}
 	wc.Size = uint32(unsafe.Sizeof(wc))
 	atom, _, _ := procRegisterClassExW.Call(uintptr(unsafe.Pointer(&wc)))

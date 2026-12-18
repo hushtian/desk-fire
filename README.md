@@ -10,7 +10,7 @@ Windows 桌面小程序。运行之后会切到桌面，一只高分辨率的吃
 
 [下载 desk-fire.exe](https://github.com/hushtian/desk-fire/releases/latest/download/desk-fire.exe)
 
-下载后在 Windows 上双击运行。不需要安装 Go。当前版本是 [v1.0.0](https://github.com/hushtian/desk-fire/releases/tag/v1.0.0)。
+下载后在 Windows 上双击运行。不需要安装 Go。当前版本是 [v1.0.1](https://github.com/hushtian/desk-fire/releases/tag/v1.0.1)。
 
 ## 直接运行
 
@@ -73,4 +73,4 @@ dist\desk-fire.exe --restore
 go build -ldflags "-s -w -H windowsgui" -o dist\desk-fire.exe .
 ```
 
-`-H windowsgui` 让它作为窗口程序启动，不会另外弹出一个黑色控制台。编译结果就是上面那个 `dist\desk-fire.exe`。
+`-H windowsgui` 让它作为窗口程序启动，不会另外弹出一个黑色控制台。编译结果就是上面那个 `dist\desk-fire.exe`。同目录的 `rsrc_windows_amd64.syso` 是吃豆人图标，`go build` 会自动嵌进程序。
