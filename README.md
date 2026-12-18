@@ -6,11 +6,11 @@ Windows 桌面小程序。运行之后会切到桌面，一只高分辨率的吃
 
 ## 下载
 
-编好的 Windows 程序在仓库里，可以直接下载：
+编好的 Windows 程序在 [Releases](https://github.com/hushtian/desk-fire/releases/latest) 里，可以直接下载：
 
-[下载 desk-fire.exe](https://github.com/hushtian/desk-fire/raw/cursor/prettier-pacman-3530/dist/desk-fire.exe)
+[下载 desk-fire.exe](https://github.com/hushtian/desk-fire/releases/latest/download/desk-fire.exe)
 
-下载后在 Windows 上双击运行。不需要安装 Go。
+下载后在 Windows 上双击运行。不需要安装 Go。当前版本是 [v1.0.0](https://github.com/hushtian/desk-fire/releases/tag/v1.0.0)。
 
 ## 直接运行
 
