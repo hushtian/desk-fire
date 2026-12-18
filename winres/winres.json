@@ -1,0 +1,12 @@
+{
+  "RT_GROUP_ICON": {
+    "#1": {
+      "0000": [
+        "../icon/pacman-16.png",
+        "../icon/pacman-32.png",
+        "../icon/pacman-48.png",
+        "../icon/pacman-256.png"
+      ]
+    }
+  }
+}
